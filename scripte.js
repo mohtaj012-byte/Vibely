@@ -3,60 +3,30 @@ const fileInput = document.getElementById("fileInput");
 const playlist = document.getElementById("playlist");
 const audioPlayer = document.getElementById("audioPlayer");
 
-let db;
 let songs = [];
+let currentSong = 0;
 
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open("VIBELY_DATABASE", 1);
+fileInput.addEventListener("change", function(event) {
+  const files = Array.from(event.target.files);
 
-    request.onupgradeneeded = (event) => {
-      const database = event.target.result;
+  files.forEach(file => {
+    const isAudio =
+      file.type.startsWith("audio/") ||
+      /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name);
 
-      if (!database.objectStoreNames.contains("songs")) {
-        database.createObjectStore("songs", {
-          keyPath: "id",
-          autoIncrement: true
-        });
-      }
-    };
+    if (!isAudio) return;
 
-    request.onsuccess = () => {
-      db = request.result;
-      resolve(db);
-    };
-
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function saveSong(file) {
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("songs", "readwrite");
-    const store = transaction.objectStore("songs");
-
-    const request = store.add({
+    songs.push({
       name: file.name,
-      blob: file
+      url: URL.createObjectURL(file)
     });
-
-    transaction.oncomplete = () => resolve(request.result);
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
   });
-}
 
-function getSavedSongs() {
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("songs", "readonly");
-    const request = transaction.objectStore("songs").getAll();
+  renderPlaylist();
+  fileInput.value = "";
+});
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function displayPlaylist() {
+function renderPlaylist() {
   playlist.innerHTML = "";
 
   songs.forEach((song, index) => {
@@ -68,9 +38,8 @@ function displayPlaylist() {
 
     const button = document.createElement("button");
     button.textContent = "▶";
-    button.addEventListener("click", () => {
-      audioPlayer.src = song.url;
-      audioPlayer.play();
+    button.addEventListener("click", function() {
+      playSong(index);
     });
 
     item.appendChild(name);
@@ -79,61 +48,10 @@ function displayPlaylist() {
   });
 }
 
-fileInput.addEventListener("change", async (event) => {
-  const files = Array.from(event.target.files);
+function playSong(index) {
+  if (!songs[index]) return;
 
-  if (files.length === 0) return;
-
-  if (!db) {
-    alert("La bibliothèque est encore en chargement. Réessaie.");
-    fileInput.value = "";
-    return;
-  }
-
-  for (const file of files) {
-    try {
-      const isAudio =
-        file.type.startsWith("audio/") ||
-        /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name);
-
-      if (!isAudio) continue;
-
-      const id = await saveSong(file);
-
-      songs.push({
-        id,
-        name: file.name,
-        url: URL.createObjectURL(file)
-      });
-
-    } catch (error) {
-      console.error(error);
-      alert("Erreur pendant l'ajout de " + file.name);
-    }
-  }
-
-  displayPlaylist();
-  fileInput.value = "";
-});
-
-async function initializeVibely() {
-  try {
-    await openDatabase();
-
-    const savedSongs = await getSavedSongs();
-
-    songs = savedSongs.map(song => ({
-      id: song.id,
-      name: song.name,
-      url: URL.createObjectURL(song.blob)
-    }));
-
-    displayPlaylist();
-
-  } catch (error) {
-    console.error(error);
-    alert("Impossible d'ouvrir la bibliothèque VIBELY.");
-  }
+  currentSong = index;
+  audioPlayer.src = songs[index].url;
+  audioPlayer.play();
 }
-
-initializeVibely();
