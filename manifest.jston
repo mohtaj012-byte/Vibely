@@ -1,0 +1,11 @@
+
+{
+  "name": "VIBELY Music",
+  "short_name": "VIBELY",
+  "description": "Ton lecteur de musique personnel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014"
+}
