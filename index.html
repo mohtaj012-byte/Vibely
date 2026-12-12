@@ -1,25 +1,36 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VIBELY Music</title>
-  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#101014">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <div class="app">
+  <main class="app">
     <h1>VIBELY</h1>
     <p>Ton lecteur de musique personnel</p>
 
-    <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" multiple>
+    <label for="fileInput" class="add-button">
+      🎵 AJOUTER DE LA MUSIQUE
+    </label>
 
+    <input
+      type="file"
+      id="fileInput"
+      accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg"
+      multiple
+    >
+
+    <h2>Ma bibliothèque</h2>
     <div id="playlist"></div>
 
     <audio id="audioPlayer" controls></audio>
-  </div>
+  </main>
 
   <script src="script.js"></script>
 </body>
