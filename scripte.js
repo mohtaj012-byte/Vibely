@@ -1,18 +1,16 @@
-let db;
-let databaseReady = false;
 
 const fileInput = document.getElementById("fileInput");
 const playlist = document.getElementById("playlist");
 const audioPlayer = document.getElementById("audioPlayer");
 
+let db;
 let songs = [];
-let currentSong = 0;
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("VIBELY_DATABASE", 1);
 
-    request.onupgradeneeded = function(event) {
+    request.onupgradeneeded = (event) => {
       const database = event.target.result;
 
       if (!database.objectStoreNames.contains("songs")) {
@@ -23,15 +21,12 @@ function openDatabase() {
       }
     };
 
-    request.onsuccess = function(event) {
-      db = event.target.result;
-      databaseReady = true;
+    request.onsuccess = () => {
+      db = request.result;
       resolve(db);
     };
 
-    request.onerror = function() {
-      reject(request.error);
-    };
+    request.onerror = () => reject(request.error);
   });
 }
 
@@ -45,33 +40,23 @@ function saveSong(file) {
       blob: file
     });
 
-    request.onsuccess = function() {
-      resolve(request.result);
-    };
-
-    request.onerror = function() {
-      reject(request.error);
-    };
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
   });
 }
 
 function getSavedSongs() {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction("songs", "readonly");
-    const store = transaction.objectStore("songs");
-    const request = store.getAll();
+    const request = transaction.objectStore("songs").getAll();
 
-    request.onsuccess = function() {
-      resolve(request.result);
-    };
-
-    request.onerror = function() {
-      reject(request.error);
-    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
   });
 }
 
-async function renderPlaylist() {
+function displayPlaylist() {
   playlist.innerHTML = "";
 
   songs.forEach((song, index) => {
@@ -81,58 +66,53 @@ async function renderPlaylist() {
     const name = document.createElement("span");
     name.textContent = song.name;
 
-    const playButton = document.createElement("button");
-    playButton.textContent = "▶";
-    playButton.onclick = function() {
-      playSong(index);
-    };
+    const button = document.createElement("button");
+    button.textContent = "▶";
+    button.addEventListener("click", () => {
+      audioPlayer.src = song.url;
+      audioPlayer.play();
+    });
 
     item.appendChild(name);
-    item.appendChild(playButton);
+    item.appendChild(button);
     playlist.appendChild(item);
   });
 }
 
-function playSong(index) {
-  if (!songs[index]) return;
-
-  currentSong = index;
-  audioPlayer.src = songs[index].url;
-  audioPlayer.play();
-}
-
-fileInput.addEventListener("change", async function(event) {
+fileInput.addEventListener("change", async (event) => {
   const files = Array.from(event.target.files);
 
-  if (!databaseReady) {
-    alert("VIBELY est encore en cours de chargement. Réessaie dans quelques secondes.");
+  if (files.length === 0) return;
+
+  if (!db) {
+    alert("La bibliothèque est encore en chargement. Réessaie.");
     fileInput.value = "";
     return;
   }
 
   for (const file of files) {
-    const isAudio =
-      file.type.startsWith("audio/") ||
-      /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name);
-
-    if (!isAudio) continue;
-
     try {
+      const isAudio =
+        file.type.startsWith("audio/") ||
+        /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name);
+
+      if (!isAudio) continue;
+
       const id = await saveSong(file);
 
       songs.push({
-        id: id,
+        id,
         name: file.name,
         url: URL.createObjectURL(file)
       });
 
     } catch (error) {
-      console.error("Erreur sauvegarde :", error);
-      alert("Impossible de sauvegarder cette musique.");
+      console.error(error);
+      alert("Erreur pendant l'ajout de " + file.name);
     }
   }
 
-  renderPlaylist();
+  displayPlaylist();
   fileInput.value = "";
 });
 
@@ -148,11 +128,11 @@ async function initializeVibely() {
       url: URL.createObjectURL(song.blob)
     }));
 
-    renderPlaylist();
+    displayPlaylist();
 
   } catch (error) {
-    console.error("Erreur VIBELY :", error);
-    alert("Impossible de charger ta bibliothèque VIBELY.");
+    console.error(error);
+    alert("Impossible d'ouvrir la bibliothèque VIBELY.");
   }
 }
 
