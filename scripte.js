@@ -1,4 +1,3 @@
-
 const audio = document.getElementById("audio");
 
 const fileInput = document.getElementById("fileInput");
