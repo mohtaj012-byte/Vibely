@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101014">
+    <title>VIBELY - Music Player</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <main class="app">
+
+        <header class="topbar">
+            <a href="#" class="logo">
+                <span class="logo-icon">♫</span>
+                VIBELY<span class="dot">.</span>
+            </a>
+            <span class="status">YOUR MUSIC SPACE</span>
+        </header>
+
+        <section class="welcome">
+            <p class="eyebrow">YOUR PERSONAL PLAYER</p>
+            <h1>Feel the <span>music.</span></h1>
+            <p class="subtitle">Ta musique. Ton univers. À ton rythme.</p>
+        </section>
+
+        <section class="player-card">
+
+            <div class="album-art" id="albumArt">
+                <div class="art-glow"></div>
+                <div class="art-note">♫</div>
+                <div class="art-label">NOW PLAYING</div>
+            </div>
+
+            <div class="track-info">
+                <div class="track-text">
+                    <h2 id="trackTitle">Aucune musique</h2>
+                    <p id="trackArtist">Importe tes fichiers MP3</p>
+                </div>
+                <span class="music-icon">♫</span>
+            </div>
+
+            <div class="progress-container">
+                <input type="range" id="progress" min="0" max="100" value="0">
+                <div class="time-info">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="shuffleBtn" class="secondary-btn" title="Lecture aléatoire">⤨</button>
+                <button id="prevBtn" class="secondary-btn" title="Précédent">|◀</button>
+                <button id="playBtn" class="play-btn" title="Lecture">▶</button>
+                <button id="nextBtn" class="secondary-btn" title="Suivant">▶|</button>
+                <button id="repeatBtn" class="secondary-btn" title="Répéter">↻</button>
+            </div>
+
+            <div class="volume-container">
+                <span>♪</span>
+                <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
+                <span>♫</span>
+            </div>
+
+            <audio id="audio"></audio>
+        </section>
+
+        <section class="library">
+
+            <div class="library-header">
+                <div>
+                    <p class="eyebrow">YOUR COLLECTION</p>
+                    <h2>Ta bibliothèque</h2>
+                </div>
+
+                <label for="fileInput" class="upload-btn">
+                    <span>＋</span> Importer
+                </label>
+
+                <input type="file" id="fileInput" accept="audio/mpeg,audio/mp3,audio/*" multiple hidden>
+            </div>
+
+            <div class="playlist-header">
+                <span>#</span>
+                <span>TITRE</span>
+                <span>DURÉE</span>
+            </div>
+
+            <div id="playlist" class="playlist">
+                <div class="empty-state">
+                    <span>♫</span>
+                    <p>Ta bibliothèque est vide.</p>
+                    <small>Importe tes fichiers MP3 pour commencer.</small>
+                </div>
+            </div>
+
+        </section>
+
+        <footer>
+            <p>Made with ♡ by VIBELY</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
